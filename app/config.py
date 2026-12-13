@@ -41,8 +41,11 @@ def _int(name: str, default: int) -> int:
 ENV = os.getenv("SOFTEQ_ENV", "development").strip().lower()
 IS_PRODUCTION = ENV == "production"
 
-DATA_DIR = Path(os.getenv("SOFTEQ_DATA_DIR", BASE_DIR / "data"))
-UPLOAD_DIR = Path(os.getenv("SOFTEQ_UPLOAD_DIR", BASE_DIR / "uploads"))
+# Vercel's application directory is read-only; /tmp is writable but temporary.
+_RUNTIME_DIR = Path("/tmp/softeq-studio") if (os.getenv("VERCEL") or IS_PRODUCTION) else BASE_DIR
+
+DATA_DIR = Path(os.getenv("SOFTEQ_DATA_DIR", _RUNTIME_DIR / "data"))
+UPLOAD_DIR = Path(os.getenv("SOFTEQ_UPLOAD_DIR", _RUNTIME_DIR / "uploads"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
