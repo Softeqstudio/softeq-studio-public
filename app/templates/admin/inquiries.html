@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Inquiries{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Customer inquiries</h1>
+  <a class="btn" href="/admin/inquiries/export.csv?q={{ q | urlencode }}&status={{ status | urlencode }}">Export CSV</a>
+</div>
+<form class="filter-bar" method="get" action="/admin/inquiries">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, email, phone or message" aria-label="Search inquiries">
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for k, label in statuses %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<section class="panel flush">
+  {% if items %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Received</th><th>From</th><th>Interested in</th><th>Status</th><th class="right">Value</th></tr></thead>
+    <tbody>
+      {% for i in items %}
+      <tr class="{{ 'unread' if not i.is_read }}">
+        <td class="nowrap">{{ i.created_at | eat('%d %b %Y, %H:%M') }}</td>
+        <td><a href="/admin/inquiries/{{ i.id }}"><strong>{{ i.name }}</strong></a>{% if not i.is_read %} <span class="badge badge-new">New</span>{% endif %}<br><span class="muted small">{{ i.email or i.phone }}</span></td>
+        <td>{{ i.service_interest or '—' }}</td>
+        <td><span class="badge badge-{{ i.status }}">{{ i.status | capitalize }}</span></td>
+        <td class="right">{{ i.value_ugx | ugx if i.value_ugx else '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty">No inquiries match.</p>{% endif %}
+</section>
+{{ f.pager(page, pages, '/admin/inquiries?q=' ~ (q | urlencode) ~ '&status=' ~ (status | urlencode)) }}
+{% endblock %}

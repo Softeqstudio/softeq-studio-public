@@ -1,0 +1,34 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ selected.name if selected else 'Portfolio' }}</h1>
+    <p class="lead">{{ selected.description if selected and selected.description else 'A selection of websites, systems and software we have built.' }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container {{ 'with-filters' if tree }}">
+    {% if tree %}
+    <aside class="filters" aria-label="Project categories">
+      <h2 class="filters-title">Categories</h2>
+      <ul>
+        <li><a href="/portfolio" class="{{ 'active' if not selected }}">All projects</a></li>
+      </ul>
+      {{ m.category_list(tree, selected) }}
+    </aside>
+    {% endif %}
+    <div>
+      {% if projects %}
+      <div class="grid grid-3">
+        {% for p in projects %}{{ m.project_card(p) }}{% endfor %}
+      </div>
+      {{ m.pagination(page, pages, '/portfolio' ~ ('?category=' ~ selected.slug if selected else '')) }}
+      {% else %}
+      <p class="empty">No projects to show here yet. Check back soon.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{{ m.cta_band(site) }}
+{% endblock %}

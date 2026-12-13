@@ -1,0 +1,102 @@
+{% extends "admin/base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Analytics</h1>
+  <form method="get" action="/admin/analytics" class="inline-form">
+    <label class="field-inline">Range
+      <select name="range">
+        <option value="7" {{ 'selected' if range == '7' }}>Last 7 days</option>
+        <option value="30" {{ 'selected' if range == '30' }}>Last 30 days</option>
+        <option value="90" {{ 'selected' if range == '90' }}>Last 90 days</option>
+      </select>
+    </label>
+    <label class="field-inline">From <input type="date" name="start" value="{{ start }}"></label>
+    <label class="field-inline">To <input type="date" name="end" value="{{ end }}"></label>
+    <button class="btn btn-sm" type="submit">Apply</button>
+  </form>
+</div>
+
+<p class="hint">These numbers are collected by SofTeq Studio itself. They do not include data from Google Analytics or Meta, which are reported in those platforms.</p>
+
+{% if data.empty %}
+<section class="panel empty-analytics">
+  <h2>No analytics yet</h2>
+  <p class="muted">Visit the public website to record page views. Inquiries appear here as soon as someone uses the contact form. Nothing personal — no IP addresses — is stored.</p>
+</section>
+{% endif %}
+
+<section class="stats">
+  <div class="stat"><span class="stat-n">{{ data.visitors }}</span><span>Visitors</span></div>
+  <div class="stat"><span class="stat-n">{{ data.page_views }}</span><span>Page views</span></div>
+  <div class="stat"><span class="stat-n">{{ data.inquiries }}</span><span>Inquiries</span></div>
+  <div class="stat"><span class="stat-n">{% if data.conversion is not none %}{{ data.conversion }}%{% else %}—{% endif %}</span><span>Inquiry conversion</span></div>
+</section>
+
+<section class="panel">
+  <h2>Page views{% if data.daily|length > 31 %} (weekly){% endif %}</h2>
+  {% if data.page_views %}
+  <svg class="chart" viewBox="0 0 560 130" role="img" aria-label="Page views over the selected period">
+    <line x1="0" y1="100" x2="560" y2="100" class="axis"/>
+    {% for b in bars %}
+    <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3" class="bar"><title>{{ b.value }} views</title></rect>
+    {% if b.value and bars|length <= 16 %}<text x="{{ b.x + b.w / 2 }}" y="{{ b.y - 4 }}" text-anchor="middle" class="bar-n">{{ b.value }}</text>{% endif %}
+    {% if bars|length <= 16 %}<text x="{{ b.x + b.w / 2 }}" y="116" text-anchor="middle" class="bar-l">{{ b.label }}</text>{% endif %}
+    {% endfor %}
+  </svg>
+  {% else %}<p class="muted">No page views in this period.</p>{% endif %}
+</section>
+
+<div class="two-cols">
+  <section class="panel">
+    <h2>Most visited pages</h2>
+    {% if data.pages %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Page</th><th class="right">Views</th></tr></thead>
+      <tbody>
+        {% for row in data.pages %}
+        <tr><td>{{ row.label }}</td><td class="right">{{ row.count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted">No pages recorded yet.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Inquiry sources</h2>
+    {% if data.sources %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Source</th><th class="right">Views</th></tr></thead>
+      <tbody>
+        {% for row in data.sources %}
+        <tr><td>{{ row.label }}</td><td class="right">{{ row.count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted">No referrer data yet. Direct visits are counted once page views exist.</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Service interests</h2>
+  {% if data.interests %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Interest</th><th class="right">Inquiries</th></tr></thead>
+    <tbody>
+      {% for row in data.interests %}
+      <tr><td>{{ row.label }}</td><td class="right">{{ row.count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">No inquiries in this period.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>External platforms</h2>
+  <p class="muted small">These tools collect their own data after a visitor accepts cookies. SofTeq Studio does not import their reports.</p>
+  <ul class="list">
+    <li>Google Analytics 4: {% if external.ga4 %}<strong>{{ external.ga4 }}</strong> — configured{% else %}not configured{% endif %}</li>
+    <li>Meta Pixel: {% if external.pixel %}<strong>{{ external.pixel }}</strong> — configured{% else %}not configured{% endif %}</li>
+  </ul>
+</section>
+{% endblock %}

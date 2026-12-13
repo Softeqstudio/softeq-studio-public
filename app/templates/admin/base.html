@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Dashboard{% endblock %} | {{ site.site_name }} Admin</title>
+  <link rel="icon" href="{% if site.favicon_path %}{{ media_url(site.favicon_path) }}{% else %}/static/img/favicon.svg{% endif %}"{% if site.favicon_path %} type="image/png"{% else %} type="image/svg+xml"{% endif %}>
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+  <link rel="stylesheet" href="{{ branding_css_url(site) }}">
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="sidebar" aria-label="Administration">
+      <a class="side-brand" href="/admin">
+        {% if site.logo_path %}
+          <img class="brand-logo" src="{{ media_url(site.logo_path) }}" alt="">
+        {% else %}
+          <span class="brand-mark" aria-hidden="true">S</span>
+        {% endif %}
+        <span>{{ site.site_name }}<small>Administration</small></span>
+      </a>
+      <nav class="side-nav">
+        {% set nav_items = [
+          ('/admin', 'Dashboard'),
+          ('/admin/portfolio', 'Portfolio'),
+          ('/admin/categories', 'Categories'),
+          ('/admin/services', 'Services'),
+          ('/admin/pricing', 'Pricing'),
+          ('/admin/testimonials', 'Testimonials'),
+          ('/admin/media', 'Media library'),
+          ('/admin/inquiries', 'Inquiries'),
+          ('/admin/analytics', 'Analytics'),
+          ('/admin/settings', 'Settings'),
+          ('/admin/activity', 'Activity'),
+        ] %}
+        {% for href, label in nav_items %}
+        <a href="{{ href }}" class="{{ 'active' if (current_path == href or (href != '/admin' and current_path.startswith(href))) }}">
+          {{ label }}{% if href == '/admin/inquiries' and new_inquiries %}<span class="count">{{ new_inquiries }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener">View website &nearr;</a>
+        <a href="/admin/account">{{ admin.display_name or admin.username }}</a>
+        <form method="post" action="/admin/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="linklike">Sign out</button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      {% if admin and admin.must_change_password and current_path != '/admin/account' %}
+      <div class="flash flash-warning">You are using a generated password. <a href="/admin/account">Change it now</a>.</div>
+      {% endif %}
+      {% for category, message in flashes %}
+      <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ asset('js/admin.js') }}" defer></script>
+</body>
+</html>

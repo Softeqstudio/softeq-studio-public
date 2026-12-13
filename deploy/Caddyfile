@@ -1,0 +1,8 @@
+# Automatic HTTPS (Let's Encrypt). Replace the domain; point its DNS A record at this server.
+softeqstudio.example.com {
+    encode gzip
+    request_body {
+        max_size 90MB
+    }
+    reverse_proxy 127.0.0.1:8000
+}

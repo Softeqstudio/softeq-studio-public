@@ -1,0 +1,54 @@
+{# Import with context:  {% import "admin/_macros.html" as f with context %} #}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro text(label, name, value=none, required=false, help='', maxlength=none, type='text', placeholder='') %}
+<label class="field"><span class="label">{{ label }}{% if required %} <em>*</em>{% endif %}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ value if (value is defined and value is not none) else '' }}"{% if required %} required{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}>
+  {% if help %}<small>{{ help }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro area(label, name, value=none, rows=4, help='', maxlength=none, required=false) %}
+<label class="field"><span class="label">{{ label }}{% if required %} <em>*</em>{% endif %}</span>
+  <textarea name="{{ name }}" rows="{{ rows }}"{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if required %} required{% endif %}>{{ value if (value is defined and value is not none) else '' }}</textarea>
+  {% if help %}<small>{{ help }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{# options: list of (value, label) pairs #}
+{% macro choose(label, name, options, selected='', help='') %}
+<label class="field"><span class="label">{{ label }}</span>
+  <select name="{{ name }}">
+    {% for val, text_ in options %}
+    <option value="{{ val }}" {{ 'selected' if (selected is defined and selected is not none and selected|string == val|string) }}>{{ text_ }}</option>
+    {% endfor %}
+  </select>
+  {% if help %}<small>{{ help }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro check(label, name, checked=false, help='') %}
+<label class="check"><input type="checkbox" name="{{ name }}" value="on" {{ 'checked' if checked }}>
+  <span>{{ label }}{% if help %}<small>{{ help }}</small>{% endif %}</span>
+</label>
+{% endmacro %}
+
+{% macro errors_box(errors) %}
+{% if errors %}
+<div class="flash flash-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% endmacro %}
+
+{% macro status_badge(status) %}
+<span class="badge badge-{{ status }}">{{ status|capitalize }}</span>
+{% endmacro %}
+
+{% macro pager(page, pages, base) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}<a class="btn btn-sm" href="{{ base }}{{ '&' if '?' in base else '?' }}page={{ page - 1 }}">&larr; Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-sm" href="{{ base }}{{ '&' if '?' in base else '?' }}page={{ page + 1 }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

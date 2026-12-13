@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}{{ 'Edit project' if project else 'New project' }}{% endblock %}
+{% block content %}
+{% set v = form if form else project %}
+<div class="page-head">
+  <h1>{{ project.title if project else 'New project' }}</h1>
+  {% if project %}<a class="btn" href="/portfolio/{{ project.slug }}" target="_blank" rel="noopener">{{ 'View on site' if project.is_published else 'Preview draft' }}</a>{% endif %}
+</div>
+{% if project %}
+<nav class="tabs"><a class="active" href="/admin/portfolio/{{ project.id }}/edit">Details</a><a href="/admin/portfolio/{{ project.id }}/images">Images &amp; groups ({{ project.images | length }})</a></nav>
+{% endif %}
+{{ f.errors_box(errors) }}
+
+<form class="panel stack" method="post" action="{{ '/admin/portfolio/%d/edit' % project.id if project else '/admin/portfolio/new' }}">
+  {{ f.csrf() }}
+  <div class="grid-2">
+    {{ f.text('Title', 'title', v.title, required=true, maxlength=160) }}
+    {{ f.text('Web address slug', 'slug', v.slug, maxlength=90, help='Leave blank to create it from the title.') }}
+  </div>
+  {{ f.text('Short summary', 'summary', v.summary, maxlength=320, help='One or two sentences shown on project cards.') }}
+  {{ f.area('Full description', 'description', v.description, rows=8, help='Separate paragraphs with a blank line.') }}
+  <div class="grid-3">
+    {{ f.text('Client name', 'client_name', v.client_name, maxlength=120) }}
+    {{ f.text('Project link', 'project_url', v.project_url, maxlength=300, type='url', placeholder='https://') }}
+    {{ f.text('Completed on', 'completed_on', (v.completed_on.isoformat() if (v.completed_on is defined and v.completed_on and v.completed_on is not string) else v.completed_on), type='date') }}
+  </div>
+  <div class="grid-3">
+    <label class="field"><span class="label">Category</span>
+      <select name="category_id">
+        <option value="">No category</option>
+        {% for n in categories %}<option value="{{ n.category.id }}" {{ 'selected' if v and v.category_id == n.category.id }}>{{ '— ' * n.depth }}{{ n.category.name }}</option>{% endfor %}
+      </select>
+      <small>Manage categories under <a href="/admin/categories">Categories</a>.</small></label>
+    {{ f.text('Tags / technologies', 'tags', v.tags, maxlength=200, help='Comma separated, e.g. FastAPI, Mobile-friendly') }}
+    {{ f.choose('Status', 'status', statuses, v.status if v else 'draft', help='Drafts are visible only to you (via Preview).') }}
+  </div>
+  {{ f.check('Feature this project (shown first on the website)', 'is_featured', v and v.is_featured) }}
+  <fieldset class="fieldset"><legend>Search engines (optional)</legend>
+    {{ f.text('SEO title', 'seo_title', v.seo_title, maxlength=120) }}
+    {{ f.text('SEO description', 'seo_description', v.seo_description, maxlength=320) }}
+  </fieldset>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if project else 'Create project and add images' }}</button>
+    <a class="btn" href="/admin/portfolio">Cancel</a>
+  </div>
+</form>
+{% endblock %}

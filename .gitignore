@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Database and private data
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Logs and backups
+*.log
+*.bak
+*.backup
+
+# Editors
+.vscode/
+.idea/

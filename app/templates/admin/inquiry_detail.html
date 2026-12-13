@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Inquiry from {{ item.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Inquiry from {{ item.name }}</h1><a class="btn" href="/admin/inquiries">&larr; All inquiries</a></div>
+<div class="two-cols">
+  <section class="panel">
+    <h2>Message</h2>
+    <p class="muted small">Received {{ item.created_at | eat }}</p>
+    <div class="message-box">{{ item.message | paragraphs }}</div>
+    <dl class="facts">
+      <dt>Email</dt><dd>{% if item.email %}<a href="mailto:{{ item.email }}">{{ item.email }}</a>{% else %}—{% endif %}</dd>
+      <dt>Phone</dt><dd>{% if item.phone %}<a href="{{ phone_link(item.phone) }}">{{ item.phone }}</a> &middot; <a href="https://wa.me/{{ item.phone | digits }}" target="_blank" rel="noopener">WhatsApp</a>{% else %}—{% endif %}</dd>
+      <dt>Interested in</dt><dd>{{ item.service_interest or '—' }}</dd>
+      <dt>Budget</dt><dd>{{ item.budget or '—' }}</dd>
+      <dt>Email status</dt>
+      <dd>Admin: {{ item.email_admin_status or '—' }} · Customer: {{ item.email_customer_status or '—' }}
+        {% if item.email_error %}<br><span class="muted small">{{ item.email_error }}</span>{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Follow-up</h2>
+    <form method="post" action="/admin/inquiries/{{ item.id }}" class="stack">
+      {{ f.csrf() }}
+      {{ f.choose('Status', 'status', statuses, item.status) }}
+      {{ f.text('Value (UGX)', 'value_ugx', item.value_ugx, maxlength=15, help='Enter the amount when marking an inquiry Won. It counts toward your revenue goal.') }}
+      {{ f.area('Private notes', 'notes', item.notes, rows=5, help='Only visible to administrators.') }}
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+    <form method="post" action="/admin/inquiries/{{ item.id }}/delete" data-confirm="Delete this inquiry permanently?" class="danger-zone">
+      {{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete inquiry</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

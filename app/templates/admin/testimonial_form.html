@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}{{ 'Edit testimonial' if item else 'Add testimonial' }}{% endblock %}
+{% block content %}
+{% set v = form if form else item %}
+<div class="page-head"><h1>{{ 'Edit testimonial' if item else 'Add testimonial' }}</h1></div>
+{{ f.errors_box(errors) }}
+<form class="panel stack" method="post" action="{{ '/admin/testimonials/%d/edit' % item.id if item else '/admin/testimonials/new' }}">
+  {{ f.csrf() }}
+  <div class="grid-3">
+    {{ f.text('Customer name', 'author_name', v.author_name, required=true, maxlength=120) }}
+    {{ f.text('Role', 'author_role', v.author_role, maxlength=120) }}
+    {{ f.text('Company', 'company', v.company, maxlength=120) }}
+  </div>
+  {{ f.area('Testimonial', 'quote', v.quote, rows=5, maxlength=1200, required=true) }}
+  <div class="grid-2">
+    {{ f.choose('Rating', 'rating', [(5,'5 stars'),(4,'4 stars'),(3,'3 stars'),(2,'2 stars'),(1,'1 star')], v.rating if v else 5) }}
+    {{ f.choose('Status', 'status', statuses, v.status if v else 'draft') }}
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save testimonial</button><a class="btn" href="/admin/testimonials">Cancel</a></div>
+</form>
+{% endblock %}

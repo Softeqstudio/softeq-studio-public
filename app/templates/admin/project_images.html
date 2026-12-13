@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Images: {{ project.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ project.title }}</h1>
+  <a class="btn" href="/portfolio/{{ project.slug }}" target="_blank" rel="noopener">{{ 'View on site' if project.is_published else 'Preview draft' }}</a>
+</div>
+<nav class="tabs"><a href="/admin/portfolio/{{ project.id }}/edit">Details</a><a class="active" href="/admin/portfolio/{{ project.id }}/images">Images &amp; groups ({{ project.images | length }})</a></nav>
+
+<div class="two-cols">
+  <section class="panel">
+    <h2>Upload images</h2>
+    <form method="post" action="/admin/portfolio/{{ project.id }}/images/upload" enctype="multipart/form-data" class="stack">
+      {{ f.csrf() }}
+      <label class="field"><span class="label">Choose one or more images</span>
+        <input type="file" name="files" multiple required accept="image/jpeg,image/png,image/webp">
+        <small>JPG, PNG or WebP, up to {{ max_mb }} MB each.</small></label>
+      <label class="field"><span class="label">Add to group</span>
+        <select name="group_id"><option value="">No group</option>{% for g in project.groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label>
+      <button class="btn btn-primary" type="submit">Upload</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Create an image group</h2>
+    <form method="post" action="/admin/portfolio/{{ project.id }}/groups/new" class="stack">
+      {{ f.csrf() }}
+      {{ f.text('Group name', 'name', required=true, maxlength=120, placeholder='e.g. Homepage, Mobile screens') }}
+      {{ f.text('Description (optional)', 'description', maxlength=300) }}
+      <button class="btn" type="submit">Add group</button>
+    </form>
+  </section>
+</div>
+
+{% if library %}
+<details class="panel">
+  <summary><strong>Add images from the media library</strong></summary>
+  <form method="post" action="/admin/portfolio/{{ project.id }}/images/attach" class="stack">
+    {{ f.csrf() }}
+    <div class="pick-grid">
+      {% for m in library %}
+      <label class="pick"><input type="checkbox" name="media_ids" value="{{ m.id }}"><img src="{{ m.thumb_url }}" alt="{{ m.alt_text or m.original_name }}" loading="lazy"></label>
+      {% endfor %}
+    </div>
+    <label class="field"><span class="label">Add to group</span>
+      <select name="group_id"><option value="">No group</option>{% for g in project.groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label>
+    <button class="btn" type="submit">Add selected images</button>
+  </form>
+</details>
+{% endif %}
+
+<p class="hint">Drag images by their handle (or use the arrows and the group menu on each image) to reorder them or move them between groups. Changes save automatically. The image marked <strong>Cover</strong> represents the project on the website.</p>
+
+<div data-zones data-url="/admin/portfolio/{{ project.id }}/images/arrange">
+  {% for z in zones %}
+  <section class="panel zone-block">
+    <div class="zone-head">
+      {% if z.group %}
+      <div>
+        <h2>{{ z.group.name }}</h2>
+        {% if z.group.description %}<p class="muted small">{{ z.group.description }}</p>{% endif %}
+      </div>
+      <div class="actions">
+        <form method="post" action="/admin/portfolio/{{ project.id }}/groups/{{ z.group.id }}/move" class="inline">{{ f.csrf() }}<input type="hidden" name="direction" value="up"><button class="icon-btn" type="submit" aria-label="Move group up">&uarr;</button></form>
+        <form method="post" action="/admin/portfolio/{{ project.id }}/groups/{{ z.group.id }}/move" class="inline">{{ f.csrf() }}<input type="hidden" name="direction" value="down"><button class="icon-btn" type="submit" aria-label="Move group down">&darr;</button></form>
+        <details class="inline-details"><summary class="btn btn-sm">Rename</summary>
+          <form method="post" action="/admin/portfolio/{{ project.id }}/groups/{{ z.group.id }}/update" class="stack popover">
+            {{ f.csrf() }}
+            {{ f.text('Name', 'name', z.group.name, required=true, maxlength=120) }}
+            {{ f.text('Description', 'description', z.group.description, maxlength=300) }}
+            <button class="btn btn-primary btn-sm" type="submit">Save group</button>
+          </form></details>
+        <form method="post" action="/admin/portfolio/{{ project.id }}/groups/{{ z.group.id }}/delete" class="inline" data-confirm="Delete the group '{{ z.group.name }}'? Its images are kept and become ungrouped.">{{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete group</button></form>
+      </div>
+      {% else %}
+      <div><h2>Ungrouped images</h2><p class="muted small">Images not in any group.</p></div>
+      {% endif %}
+    </div>
+
+    <div class="image-zone" data-zone data-sort-group="images" data-group-id="{{ z.group.id if z.group else '' }}">
+      {% for img in z.images %}
+      <article class="img-card {{ 'is-cover' if img.is_cover }}" data-id="{{ img.id }}" id="img-{{ img.id }}">
+        <div class="img-top">
+          <span class="drag-handle" data-handle title="Drag to reorder" aria-hidden="true">&#8942;&#8942;</span>
+          {% if img.is_cover %}<span class="cover-flag">Cover</span>{% endif %}
+        </div>
+        <img src="{{ img.media.thumb_url }}" alt="{{ img.caption or img.media.alt_text or img.media.original_name }}" loading="lazy">
+        <form method="post" action="/admin/portfolio/{{ project.id }}/images/{{ img.id }}/update" class="img-form">
+          {{ f.csrf() }}
+          <input type="text" name="caption" value="{{ img.caption }}" placeholder="Caption (optional)" maxlength="200" aria-label="Caption">
+          <div class="img-buttons">
+            <button class="btn btn-sm" type="submit">Save</button>
+            {% if not img.is_cover %}<button class="btn btn-sm" type="submit" formaction="/admin/portfolio/{{ project.id }}/images/{{ img.id }}/cover">Make cover</button>{% endif %}
+            <button class="btn btn-sm btn-danger" type="submit" formaction="/admin/portfolio/{{ project.id }}/images/{{ img.id }}/delete" data-confirm="Remove this image from the project? It stays in the media library.">Remove</button>
+          </div>
+        </form>
+        <div class="img-tools">
+          <button type="button" class="icon-btn" data-move="-1" aria-label="Move earlier">&larr;</button>
+          <button type="button" class="icon-btn" data-move="1" aria-label="Move later">&rarr;</button>
+          {% if project.groups %}
+          <select data-move-group aria-label="Move to group">
+            <option value="" {{ 'selected' if not img.group_id }}>No group</option>
+            {% for g in project.groups %}<option value="{{ g.id }}" {{ 'selected' if img.group_id == g.id }}>{{ g.name }}</option>{% endfor %}
+          </select>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

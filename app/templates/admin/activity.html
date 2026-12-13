@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Activity history{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Activity history</h1><span class="muted">{{ total }} entr{{ 'y' if total == 1 else 'ies' }}</span></div>
+<form class="filter-bar" method="get" action="/admin/activity">
+  <select name="entity" aria-label="Type">
+    <option value="">All activity</option>
+    {% for e in entities %}<option value="{{ e }}" {{ 'selected' if entity == e }}>{{ e | capitalize }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<section class="panel flush">
+  {% if items %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>When (EAT)</th><th>Who</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for a in items %}
+      <tr><td class="nowrap">{{ a.created_at | eat }}</td><td>{{ a.admin_username }}</td><td><span class="badge">{{ a.action }}</span></td><td>{{ a.summary }}</td><td class="muted small">{{ a.ip }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty">Nothing recorded yet.</p>{% endif %}
+</section>
+{{ f.pager(page, pages, '/admin/activity?entity=' ~ (entity | urlencode)) }}
+{% endblock %}

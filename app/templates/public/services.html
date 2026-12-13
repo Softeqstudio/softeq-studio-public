@@ -1,0 +1,22 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Services</h1>
+    <p class="lead">Practical digital services for growing businesses: websites, systems, automation and custom software.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    {% if services %}
+    <div class="grid grid-2">
+      {% for s in services %}{{ m.service_card(s) }}{% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">Our services will be listed here soon.</p>
+    {% endif %}
+  </div>
+</section>
+{{ m.cta_band(site, "Not sure what you need?") }}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}{{ 'Edit service' if service else 'New service' }}{% endblock %}
+{% block content %}
+{% set v = form if form else service %}
+<div class="page-head"><h1>{{ 'Edit service' if service else 'New service' }}</h1></div>
+{{ f.errors_box(errors) }}
+<form class="panel stack" method="post" action="{{ '/admin/services/%d/edit' % service.id if service else '/admin/services/new' }}">
+  {{ f.csrf() }}
+  <div class="grid-2">
+    {{ f.text('Title', 'title', v.title, required=true, maxlength=120) }}
+    {{ f.text('Web address slug', 'slug', v.slug, maxlength=90, help='Leave blank to create it from the title.') }}
+  </div>
+  <div class="grid-2">
+    {{ f.choose('Icon', 'icon', icons, v.icon if v else 'layers') }}
+    {{ f.choose('Status', 'status', statuses, v.status if v else 'published') }}
+  </div>
+  {{ f.text('Short description', 'short_description', v.short_description, maxlength=300, help='Shown on service cards.') }}
+  {{ f.area('Full description', 'description', v.description, rows=8, help='Separate paragraphs with a blank line.') }}
+  {{ f.area('What is included', 'features', v.features, rows=6, help='One item per line.') }}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save service</button><a class="btn" href="/admin/services">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Pricing{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Pricing &amp; packages</h1><a class="btn btn-primary" href="/admin/pricing/new">New package</a></div>
+<section class="panel flush">
+  {% if packages %}
+  <p class="hint pad">Only <strong>published</strong> packages appear on the website. Drag the handle (or use the arrows) to set their order.</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th></th><th>Package</th><th>Price</th><th>Status</th><th class="right">Actions</th></tr></thead>
+    <tbody data-sortable data-url="/admin/pricing/reorder">
+      {% for p in packages %}
+      <tr data-id="{{ p.id }}">
+        <td class="handle-cell"><span class="drag-handle" data-handle aria-hidden="true">&#8942;&#8942;</span>
+          <span class="move-btns"><button type="button" class="icon-btn" data-move="-1" aria-label="Move up">&uarr;</button><button type="button" class="icon-btn" data-move="1" aria-label="Move down">&darr;</button></span></td>
+        <td><a href="/admin/pricing/{{ p.id }}/edit"><strong>{{ p.name }}</strong></a>{% if p.is_popular %} <span class="badge badge-featured">Popular</span>{% endif %}<br><span class="muted small">{{ p.service.title if p.service else 'General' }}</span></td>
+        <td>{% if p.price_ugx is not none %}{{ p.price_prefix }} {{ p.price_ugx | ugx }} {{ p.price_note }}{% else %}Custom quote{% endif %}</td>
+        <td>{{ f.status_badge(p.status) }}</td>
+        <td class="right actions">
+          <a class="btn btn-sm" href="/admin/pricing/{{ p.id }}/edit">Edit</a>
+          <form method="post" action="/admin/pricing/{{ p.id }}/status" class="inline">{{ f.csrf() }}<button class="btn btn-sm" type="submit">{{ 'Unpublish' if p.status == 'published' else 'Publish' }}</button></form>
+          <form method="post" action="/admin/pricing/{{ p.id }}/delete" class="inline" data-confirm="Delete the package '{{ p.name }}'?">{{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty">No packages yet.</p>{% endif %}
+</section>
+{% endblock %}

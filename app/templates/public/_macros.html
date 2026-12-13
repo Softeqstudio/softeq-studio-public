@@ -1,0 +1,112 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'globe' -%}
+<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+{%- elif name == 'database' -%}
+<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+{%- elif name == 'zap' -%}
+<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+{%- elif name == 'code' -%}
+<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+{%- elif name == 'chart' -%}
+<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>
+{%- elif name == 'shield' -%}
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+{%- elif name == 'phone' -%}
+<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+{%- else -%}
+<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro service_card(s) %}
+<a class="card service-card" href="/services/{{ s.slug }}">
+  <span class="icon-box">{{ icon(s.icon) }}</span>
+  <h3>{{ s.title }}</h3>
+  <p>{{ s.short_description }}</p>
+  <span class="card-link">Learn more &rarr;</span>
+</a>
+{% endmacro %}
+
+{% macro project_card(p) %}
+{% set cover = p.cover_image %}
+<a class="card project-card" href="/portfolio/{{ p.slug }}">
+  <div class="thumb">
+    {% if cover %}<img src="{{ cover.media.thumb_url }}" alt="{{ cover.caption or cover.media.alt_text or p.title }}" loading="lazy">
+    {% else %}<span class="thumb-empty">{{ p.title }}</span>{% endif %}
+  </div>
+  <div class="card-body">
+    {% if p.category %}<span class="tag">{{ p.category.name }}</span>{% endif %}
+    <h3>{{ p.title }}</h3>
+    {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
+  </div>
+</a>
+{% endmacro %}
+
+{% macro price(p) -%}
+{%- if p.price_ugx is not none -%}
+  {%- if p.price_prefix %}<span class="price-prefix">{{ p.price_prefix }}</span> {% endif -%}
+  <span class="price-amount">{{ p.price_ugx | ugx }}</span>
+  {%- if p.price_note %} <span class="price-note">{{ p.price_note }}</span>{% endif -%}
+{%- else -%}
+  <span class="price-amount">Custom quote</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro package_card(p) %}
+<article class="card price-card {{ 'popular' if p.is_popular }}">
+  {% if p.is_popular %}<span class="badge">Most popular</span>{% endif %}
+  <h3>{{ p.name }}</h3>
+  <p class="price">{{ price(p) }}</p>
+  {% if p.description %}<p class="muted">{{ p.description }}</p>{% endif %}
+  <ul class="checklist">
+    {% for f in p.feature_list %}<li>{{ f }}</li>{% endfor %}
+  </ul>
+  <a class="btn {{ 'btn-primary' if p.is_popular else 'btn-outline' }}" href="/contact?package={{ p.slug }}">{{ p.cta_label or 'Get started' }}</a>
+</article>
+{% endmacro %}
+
+{% macro testimonial_card(t) %}
+<figure class="card testimonial">
+  <div class="stars" role="img" aria-label="{{ t.rating }} out of 5 stars">{% for i in range(t.rating) %}&#9733;{% endfor %}</div>
+  <blockquote>{{ t.quote }}</blockquote>
+  <figcaption><strong>{{ t.author_name }}</strong>{% if t.author_role or t.company %}<br><span class="muted">{{ t.author_role }}{% if t.author_role and t.company %}, {% endif %}{{ t.company }}</span>{% endif %}</figcaption>
+</figure>
+{% endmacro %}
+
+{% macro category_list(nodes, selected) %}
+<ul>
+  {% for n in nodes %}
+  <li>
+    <a href="/portfolio?category={{ n.category.slug }}" class="{{ 'active' if selected and selected.id == n.category.id }}">{{ n.category.name }}</a>
+    {% if n.children %}{{ category_list(n.children, selected) }}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro pagination(page, pages, base) %}
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+  {% if page > 1 %}<a href="{{ base }}{{ '&' if '?' in base else '?' }}page={{ page - 1 }}">&larr; Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ base }}{{ '&' if '?' in base else '?' }}page={{ page + 1 }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro cta_band(site, heading="Ready to start your project?") %}
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div>
+      <h2>{{ heading }}</h2>
+      <p>Tell us what you need and we will reply with a clear plan and price.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="/contact">Request a quote</a>
+      {% if wa_link(site) %}<a class="btn btn-light" href="{{ wa_link(site) }}" target="_blank" rel="noopener">WhatsApp us</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endmacro %}

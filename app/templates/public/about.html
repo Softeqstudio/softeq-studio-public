@@ -1,0 +1,35 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>About {{ site.site_name }}</h1>
+    <p class="lead">{{ site.about_headline }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container two-col">
+    <div class="prose">{{ site.about_body | paragraphs }}</div>
+    <aside class="card aside-card">
+      <h3>Our mission</h3>
+      <p>{{ site.about_mission }}</p>
+      <h3>How we work</h3>
+      <ul class="checklist">
+        <li>Clear scope and fixed prices</li>
+        <li>Mobile-first, fast websites</li>
+        <li>Software you can manage yourself</li>
+        <li>Support after launch</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+{% if testimonials %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>What customers say</h2></div>
+    <div class="grid grid-3">{% for t in testimonials %}{{ m.testimonial_card(t) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{{ m.cta_band(site, "Let us talk about your business") }}
+{% endblock %}

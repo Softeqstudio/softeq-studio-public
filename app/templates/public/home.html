@@ -1,0 +1,94 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block head_extra %}
+<script type="application/ld+json">{{ jsonld | tojson }}</script>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">{{ site.site_name }}</p>
+    <h1>{{ site.hero_title }}</h1>
+    <p class="lead">{{ site.hero_subtitle }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="/contact">{{ site.hero_cta_primary }}</a>
+      <a class="btn btn-ghost" href="/portfolio">{{ site.hero_cta_secondary }}</a>
+    </div>
+  </div>
+</section>
+
+{% if services %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">What we do</p>
+      <h2>Services built around your business</h2>
+    </div>
+    <div class="grid grid-4">
+      {% for s in services %}{{ m.service_card(s) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">How we work</p>
+      <h2>A simple process, no surprises</h2>
+    </div>
+    <ol class="steps">
+      <li class="step"><span class="step-no">1</span><h3>Discover</h3><p>We listen, ask questions and agree exactly what you need.</p></li>
+      <li class="step"><span class="step-no">2</span><h3>Quote</h3><p>You receive a clear scope and a fixed price in Ugandan shillings.</p></li>
+      <li class="step"><span class="step-no">3</span><h3>Build</h3><p>We build in visible steps, so you can review progress early.</p></li>
+      <li class="step"><span class="step-no">4</span><h3>Launch &amp; support</h3><p>We go live together, train you, and stay available afterwards.</p></li>
+    </ol>
+  </div>
+</section>
+
+{% if projects %}
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <div>
+        <p class="eyebrow eyebrow-dark">Portfolio</p>
+        <h2>Recent work</h2>
+      </div>
+      <a class="btn btn-outline" href="/portfolio">View all projects</a>
+    </div>
+    <div class="grid grid-3">
+      {% for p in projects %}{{ m.project_card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if packages %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Pricing</p>
+      <h2>Clear packages, honest prices</h2>
+    </div>
+    <div class="grid grid-3">
+      {% for p in packages %}{{ m.package_card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Testimonials</p>
+      <h2>What our customers say</h2>
+    </div>
+    <div class="grid grid-3">
+      {% for t in testimonials %}{{ m.testimonial_card(t) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{{ m.cta_band(site) }}
+{% endblock %}

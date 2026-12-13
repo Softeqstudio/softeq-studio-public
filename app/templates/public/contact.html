@@ -1,0 +1,65 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Contact us</h1>
+    <p class="lead">{{ site.contact_intro }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container two-col two-col-form">
+    <form class="card form" method="post" action="/contact" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if errors %}
+      <div class="alert alert-error" role="alert">
+        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      <div class="form-row">
+        <label class="field"><span>Your name *</span>
+          <input type="text" name="name" value="{{ form.name or '' }}" required maxlength="120" autocomplete="name"></label>
+        <label class="field"><span>Phone / WhatsApp</span>
+          <input type="tel" name="phone" value="{{ form.phone or '' }}" maxlength="40" autocomplete="tel"></label>
+      </div>
+      <label class="field"><span>Email</span>
+        <input type="email" name="email" value="{{ form.email or '' }}" maxlength="200" autocomplete="email"></label>
+      <p class="hint">Give us an email address, a phone number, or both.</p>
+      <div class="form-row">
+        <label class="field"><span>I am interested in</span>
+          <select name="service_interest">
+            <option value="">Choose a service</option>
+            {% for s in services %}
+            <option value="{{ s.title }}" {{ 'selected' if form.service_interest == s.title }}>{{ s.title }}</option>
+            {% endfor %}
+            {% if form.service_interest and form.service_interest.startswith('Package:') %}
+            <option value="{{ form.service_interest }}" selected>{{ form.service_interest }}</option>
+            {% endif %}
+            <option value="Something else" {{ 'selected' if form.service_interest == 'Something else' }}>Something else</option>
+          </select></label>
+        <label class="field"><span>Budget (optional)</span>
+          <input type="text" name="budget" value="{{ form.budget or '' }}" maxlength="80" placeholder="e.g. UGX 500,000"></label>
+      </div>
+      <label class="field"><span>Tell us about your project *</span>
+        <textarea name="message" rows="6" required maxlength="4000">{{ form.message or '' }}</textarea></label>
+      <div class="hp" aria-hidden="true">
+        <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button class="btn btn-primary" type="submit">Send message</button>
+    </form>
+
+    <aside class="card aside-card">
+      <h3>Other ways to reach us</h3>
+      <ul class="contact-list">
+        {% if wa_link(site) %}<li><strong>WhatsApp</strong><br><a href="{{ wa_link(site) }}" target="_blank" rel="noopener">Start a chat</a></li>{% endif %}
+        {% if site.contact_phone %}<li><strong>Phone</strong><br><a href="{{ phone_link(site.contact_phone) }}">{{ site.contact_phone }}</a></li>{% endif %}
+        {% if site.contact_email %}<li><strong>Email</strong><br><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
+        {% if site.address %}<li><strong>Location</strong><br>{{ site.address }}</li>{% endif %}
+        {% if site.business_hours %}<li><strong>Hours</strong><br>{{ site.business_hours }}</li>{% endif %}
+      </ul>
+      {% if not (wa_link(site) or site.contact_phone or site.contact_email) %}
+      <p class="muted">Use the form and we will get back to you.</p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

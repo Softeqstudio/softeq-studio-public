@@ -1,0 +1,27 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Pricing</h1>
+    <p class="lead">Clear packages with prices in Ugandan shillings. Every project is confirmed with a written quote before work starts.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    {% if packages %}
+    <div class="grid grid-3">
+      {% for p in packages %}{{ m.package_card(p) }}{% endfor %}
+    </div>
+    {% else %}
+    <div class="card aside-card center">
+      <h2>Every project is quoted individually</h2>
+      <p>Tell us what you need and we will send you a clear price.</p>
+      <p><a class="btn btn-primary" href="/contact">Request a quote</a></p>
+    </div>
+    {% endif %}
+    <p class="muted center note">Need something different? Packages can be adjusted to fit your budget and goals.</p>
+  </div>
+</section>
+{{ m.cta_band(site, "Let us price your project") }}
+{% endblock %}

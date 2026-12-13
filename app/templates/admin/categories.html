@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Categories{% endblock %}
+
+{% macro tree_list(nodes) %}
+<ul class="cat-list" data-sortable data-sort-group="cat-{{ nodes[0].category.parent_id or 0 }}" data-url="/admin/categories/reorder">
+  {% for n in nodes %}
+  {% set c = n.category %}
+  <li data-id="{{ c.id }}">
+    <div class="cat-row">
+      <span class="drag-handle" data-handle title="Drag to reorder" aria-hidden="true">&#8942;&#8942;</span>
+      <span class="move-btns"><button type="button" class="icon-btn" data-move="-1" aria-label="Move up">&uarr;</button><button type="button" class="icon-btn" data-move="1" aria-label="Move down">&darr;</button></span>
+      <strong>{{ c.name }}</strong>
+      {% if not c.is_published %}<span class="badge badge-draft">Hidden</span>{% endif %}
+      <span class="muted small">{{ counts.get(c.id, 0) }} project{{ '' if counts.get(c.id, 0) == 1 else 's' }}</span>
+      <span class="grow"></span>
+      <details class="inline-details"><summary class="btn btn-sm">Edit</summary>
+        <form method="post" action="/admin/categories/{{ c.id }}/update" class="stack popover">
+          {{ f.csrf() }}
+          {{ f.text('Name', 'name', c.name, required=true, maxlength=100) }}
+          {{ f.text('Description', 'description', c.description, maxlength=300) }}
+          <label class="field"><span class="label">Parent category</span>
+            <select name="parent_id"><option value="">Top level</option>
+              {% for o in flat %}{% if o.category.id != c.id %}<option value="{{ o.category.id }}" {{ 'selected' if c.parent_id == o.category.id }}>{{ '— ' * o.depth }}{{ o.category.name }}</option>{% endif %}{% endfor %}
+            </select></label>
+          {{ f.check('Show on the website', 'is_published', c.is_published) }}
+          <button class="btn btn-primary btn-sm" type="submit">Save</button>
+        </form></details>
+      <form method="post" action="/admin/categories/{{ c.id }}/delete" class="inline" data-confirm="Delete the category '{{ c.name }}'?">{{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+    </div>
+    {% if n.children %}{{ tree_list(n.children) }}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head"><h1>Portfolio categories</h1></div>
+<div class="two-cols">
+  <section class="panel">
+    <h2>Category tree</h2>
+    {% if tree %}
+    <p class="hint">Drag the handle (or use the arrows) to reorder categories within the same level. Use <em>Edit</em> to nest a category under another one.</p>
+    {{ tree_list(tree) }}
+    {% else %}<p class="muted">No categories yet. Create the first one.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>New category</h2>
+    <form method="post" action="/admin/categories/new" class="stack">
+      {{ f.csrf() }}
+      {{ f.text('Name', 'name', required=true, maxlength=100, placeholder='e.g. Websites') }}
+      {{ f.text('Description (optional)', 'description', maxlength=300) }}
+      <label class="field"><span class="label">Parent category</span>
+        <select name="parent_id"><option value="">Top level</option>
+          {% for o in flat %}<option value="{{ o.category.id }}">{{ '— ' * o.depth }}{{ o.category.name }}</option>{% endfor %}
+        </select>
+        <small>Choose a parent to create a sub-category.</small></label>
+      {{ f.check('Show on the website', 'is_published', true) }}
+      <button class="btn btn-primary" type="submit">Create category</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

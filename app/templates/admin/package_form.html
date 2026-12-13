@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}{{ 'Edit package' if package else 'New package' }}{% endblock %}
+{% block content %}
+{% set v = form if form else package %}
+<div class="page-head"><h1>{{ 'Edit package' if package else 'New package' }}</h1></div>
+{{ f.errors_box(errors) }}
+<form class="panel stack" method="post" action="{{ '/admin/pricing/%d/edit' % package.id if package else '/admin/pricing/new' }}">
+  {{ f.csrf() }}
+  <div class="grid-2">
+    {{ f.text('Package name', 'name', v.name, required=true, maxlength=100) }}
+    {{ f.text('Web address slug', 'slug', v.slug, maxlength=90, help='Leave blank to create it from the name.') }}
+  </div>
+  {{ f.text('Short description', 'description', v.description, maxlength=300) }}
+  <div class="grid-3">
+    {{ f.text('Price (UGX)', 'price_ugx', v.price_ugx, maxlength=15, help='Whole number. Leave blank to show "Custom quote".') }}
+    {{ f.text('Price prefix', 'price_prefix', v.price_prefix, maxlength=20, placeholder='From') }}
+    {{ f.text('Price note', 'price_note', v.price_note, maxlength=60, placeholder='one-time, per month...') }}
+  </div>
+  {{ f.area('Features', 'features', v.features, rows=6, help='One feature per line.') }}
+  <div class="grid-3">
+    <label class="field"><span class="label">Related service</span>
+      <select name="service_id"><option value="">None</option>
+        {% for s in services %}<option value="{{ s.id }}" {{ 'selected' if v and v.service_id == s.id }}>{{ s.title }}</option>{% endfor %}
+      </select></label>
+    {{ f.text('Button label', 'cta_label', v.cta_label, maxlength=40) }}
+    {{ f.choose('Status', 'status', statuses, v.status if v else 'draft') }}
+  </div>
+  {{ f.check('Highlight as "Most popular"', 'is_popular', v and v.is_popular) }}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save package</button><a class="btn" href="/admin/pricing">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1><a class="btn btn-sm" href="/admin/analytics">Analytics</a></div>
+
+<section class="panel goal">
+  <div>
+    <h2>Business goal</h2>
+    <p class="big">{{ revenue | ugx or 'UGX 0' }} <span class="muted">of {{ goal | ugx }}</span></p>
+    <progress max="{{ goal }}" value="{{ progress }}" aria-label="Revenue progress"></progress>
+    <p class="muted small">
+      {% if stats.won %}{{ stats.won }} paying customer{{ 's' if stats.won != 1 }} so far.{% else %}No paying customer yet. Mark an inquiry as <strong>Won</strong> and enter its value to track revenue.{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="stats">
+  <a class="stat" href="/admin/inquiries"><span class="stat-n">{{ stats.inquiries_new }}</span><span>New inquiries</span></a>
+  <a class="stat" href="/admin/inquiries"><span class="stat-n">{{ stats.inquiries_30d }}</span><span>Inquiries (30 days)</span></a>
+  <a class="stat" href="/admin/portfolio"><span class="stat-n">{{ stats.projects_published }}</span><span>Published projects</span></a>
+  <a class="stat" href="/admin/portfolio?status=draft"><span class="stat-n">{{ stats.projects_draft }}</span><span>Draft projects</span></a>
+  <a class="stat" href="/admin/services"><span class="stat-n">{{ stats.services }}</span><span>Live services</span></a>
+  <a class="stat" href="/admin/pricing"><span class="stat-n">{{ stats.packages }}</span><span>Live packages</span></a>
+  <a class="stat" href="/admin/media"><span class="stat-n">{{ stats.media_files }}</span><span>Media files ({{ (stats.media_bytes / 1048576) | round(1) }} MB)</span></a>
+  <a class="stat" href="/admin/testimonials"><span class="stat-n">{{ stats.testimonials }}</span><span>Live testimonials</span></a>
+</section>
+
+<div class="two-cols">
+  <section class="panel">
+    <h2>Inquiries per week</h2>
+    <svg class="chart" viewBox="0 0 370 130" role="img" aria-label="Bar chart of inquiries per week for the last 8 weeks">
+      <line x1="0" y1="100" x2="370" y2="100" class="axis"/>
+      {% for b in chart %}
+      <rect x="{{ b.x }}" y="{{ b.y }}" width="32" height="{{ b.h }}" rx="4" class="bar"><title>{{ b.value }} inquiries</title></rect>
+      <text x="{{ b.x + 16 }}" y="{{ b.y - 4 }}" text-anchor="middle" class="bar-n">{{ b.value if b.value }}</text>
+      <text x="{{ b.x + 16 }}" y="118" text-anchor="middle" class="bar-l">{{ b.label }}</text>
+      {% endfor %}
+    </svg>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Latest inquiries</h2><a href="/admin/inquiries">View all</a></div>
+    {% if recent_inquiries %}
+    <ul class="list">
+      {% for i in recent_inquiries %}
+      <li><a href="/admin/inquiries/{{ i.id }}"><strong>{{ i.name }}</strong>{% if not i.is_read %} <span class="badge badge-new">New</span>{% endif %}</a>
+        <span class="muted small">{{ i.service_interest or 'General inquiry' }} &middot; {{ i.created_at | eat('%d %b, %H:%M') }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No inquiries yet.</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent activity</h2><a href="/admin/activity">Full history</a></div>
+  {% if recent_activity %}
+  <ul class="list">
+    {% for a in recent_activity %}
+    <li>{{ a.summary }} <span class="muted small">&middot; {{ a.admin_username }} &middot; {{ a.created_at | eat('%d %b, %H:%M') }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Nothing yet.</p>{% endif %}
+</section>
+{% endblock %}

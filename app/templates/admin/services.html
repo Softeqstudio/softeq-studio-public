@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Services</h1><a class="btn btn-primary" href="/admin/services/new">New service</a></div>
+<section class="panel flush">
+  {% if services %}
+  <p class="hint pad">Drag the handle (or use the arrows) to set the order shown on the website.</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th></th><th>Service</th><th>Status</th><th class="right">Actions</th></tr></thead>
+    <tbody data-sortable data-url="/admin/services/reorder">
+      {% for s in services %}
+      <tr data-id="{{ s.id }}">
+        <td class="handle-cell"><span class="drag-handle" data-handle aria-hidden="true">&#8942;&#8942;</span>
+          <span class="move-btns"><button type="button" class="icon-btn" data-move="-1" aria-label="Move up">&uarr;</button><button type="button" class="icon-btn" data-move="1" aria-label="Move down">&darr;</button></span></td>
+        <td><a href="/admin/services/{{ s.id }}/edit"><strong>{{ s.title }}</strong></a><br><span class="muted small">{{ s.short_description }}</span></td>
+        <td>{{ f.status_badge(s.status) }}</td>
+        <td class="right actions">
+          <a class="btn btn-sm" href="/admin/services/{{ s.id }}/edit">Edit</a>
+          <form method="post" action="/admin/services/{{ s.id }}/status" class="inline">{{ f.csrf() }}<button class="btn btn-sm" type="submit">{{ 'Unpublish' if s.status == 'published' else 'Publish' }}</button></form>
+          <form method="post" action="/admin/services/{{ s.id }}/delete" class="inline" data-confirm="Delete the service '{{ s.title }}'?">{{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty">No services yet.</p>{% endif %}
+</section>
+{% endblock %}

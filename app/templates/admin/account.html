@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My account</h1></div>
+{{ f.errors_box(errors) }}
+<form class="panel stack narrow-panel" method="post" action="/admin/account">
+  {{ f.csrf() }}
+  <p class="muted">Signed in as <strong>{{ admin.username }}</strong>.</p>
+  {{ f.text('Display name', 'display_name', admin.display_name, maxlength=120) }}
+  <label class="field"><span class="label">Current password</span><input type="password" name="current_password" required autocomplete="current-password"></label>
+  <label class="field"><span class="label">New password</span><input type="password" name="new_password" required autocomplete="new-password" minlength="10"><small>At least 10 characters, with letters and numbers.</small></label>
+  <label class="field"><span class="label">Repeat new password</span><input type="password" name="confirm_password" required autocomplete="new-password" minlength="10"></label>
+  <button class="btn btn-primary" type="submit">Update password</button>
+</form>
+{% endblock %}

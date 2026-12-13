@@ -1,0 +1,14 @@
+{% extends "public/base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container narrow center">
+    <div class="check-circle" aria-hidden="true">&#10003;</div>
+    <h1>Thank you, message received</h1>
+    <p class="lead dark">We will review your request and reply as soon as we can.</p>
+    <p class="hero-actions center-actions">
+      {% if wa_link(site) %}<a class="btn btn-primary" href="{{ wa_link(site) }}" target="_blank" rel="noopener">Continue on WhatsApp</a>{% endif %}
+      <a class="btn btn-outline" href="/">Back to home</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

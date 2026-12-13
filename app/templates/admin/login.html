@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in | {{ site.site_name }} Admin</title>
+  <link rel="icon" href="{% if site.favicon_path %}{{ media_url(site.favicon_path) }}{% else %}/static/img/favicon.svg{% endif %}"{% if site.favicon_path %} type="image/png"{% else %} type="image/svg+xml"{% endif %}>
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+  <link rel="stylesheet" href="{{ branding_css_url(site) }}">
+</head>
+<body class="admin login-page">
+  <main class="login-card">
+    <div class="login-brand">
+      {% if site.logo_path %}
+        <img class="brand-logo brand-logo-lg" src="{{ media_url(site.logo_path) }}" alt="">
+      {% else %}
+        <span class="brand-mark" aria-hidden="true">S</span>
+      {% endif %}
+      <h1>{{ site.site_name }}</h1><p>Administration sign in</p>
+    </div>
+    {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/admin/login" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next or '/admin' }}">
+      <label class="field"><span class="label">Username</span>
+        <input type="text" name="username" value="{{ username or '' }}" required autofocus autocomplete="username" maxlength="64"></label>
+      <label class="field"><span class="label">Password</span>
+        <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    </form>
+    <p class="login-foot"><a href="/">&larr; Back to website</a></p>
+  </main>
+</body>
+</html>

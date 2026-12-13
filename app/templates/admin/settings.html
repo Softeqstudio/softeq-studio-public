@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Website settings</h1></div>
+{{ f.errors_box(errors) }}
+<form method="post" action="/admin/settings" class="stack" enctype="multipart/form-data">
+  {{ f.csrf() }}
+  {% for group in groups %}
+  <section class="panel stack">
+    <h2>{{ group }}</h2>
+    {% if group == 'Email' %}
+    <div class="email-status">
+      {% if smtp.configured %}
+        <p class="status-ok"><strong>SMTP configured.</strong>
+          Sending as {{ smtp.from_name }} ({{ smtp.from_email }})
+          via {{ smtp.host }}:{{ smtp.port }} ({{ smtp.encryption }}).</p>
+      {% else %}
+        <p class="status-warn"><strong>SMTP is not configured.</strong>
+          Inquiries are still saved. Set the SOFTEQ_SMTP_* environment variables
+          (see .env.example) and restart the application to enable email.</p>
+      {% endif %}
+      {% if last_email.status %}
+        <p class="muted small">Last delivery attempt: {{ last_email.status }}
+          {% if last_email.at %}at {{ last_email.at }} UTC{% endif %}
+          {% if last_email.detail %}— {{ last_email.detail }}{% endif %}</p>
+      {% else %}
+        <p class="muted small">No delivery attempts yet.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% for d in defs if d.group == group %}
+      {% if d.type == 'image' %}
+        <div class="field">
+          <span class="label">{{ d.label }}</span>
+          {% if values[d.key] %}
+            <div class="brand-preview">
+              <img src="{{ media_url(values[d.key]) }}" alt="Current {{ d.label }}" class="brand-preview-img">
+            </div>
+            <label class="check"><input type="checkbox" name="clear_{{ d.key }}" value="on">
+              <span>Revert to the default {{ d.label|lower }}</span>
+            </label>
+          {% else %}
+            <p class="muted small">Using the default mark.</p>
+          {% endif %}
+          <input type="file" name="{{ d.key }}" accept="image/png,image/jpeg,image/webp">
+          {% if d.help %}<small>{{ d.help }}</small>{% endif %}
+        </div>
+      {% elif d.type == 'color' %}
+        <div class="field color-field" data-color-field>
+          <span class="label">{{ d.label }}</span>
+          <div class="color-row">
+            <input type="color" value="{{ values[d.key] or d.default }}" data-color-picker aria-label="{{ d.label }} picker">
+            <input type="text" name="{{ d.key }}" value="{{ values[d.key] or d.default }}" data-color-hex
+                   maxlength="7" pattern="#[0-9A-Fa-f]{6}" data-default="{{ d.default }}" spellcheck="false">
+          </div>
+          {% if d.help %}<small>{{ d.help }}</small>{% endif %}
+        </div>
+      {% elif d.type == 'bool' %}
+        {{ f.check(d.label, d.key, values[d.key] == '1', help=d.help) }}
+      {% elif d.type == 'textarea' %}
+        {{ f.area(d.label, d.key, values[d.key], rows=4, help=d.help) }}
+      {% else %}
+        {{ f.text(d.label, d.key, values[d.key], type=(d.type if d.type in ['url','email','tel','number'] else 'text'), help=d.help) }}
+      {% endif %}
+    {% endfor %}
+    {% if group == 'Brand colours' %}
+    <div class="palette-preview" id="palette-preview" aria-label="Brand palette preview">
+      <div class="pp-header">
+        <span class="pp-name">SofTeq Studio</span>
+        <span class="pp-btn">Button</span>
+      </div>
+      <div class="pp-body">
+        <p class="pp-heading">Heading</p>
+        <p class="pp-text">Main text on the page background.</p>
+        <p class="pp-muted">Muted supporting text.</p>
+        <span class="pp-accent">Accent</span>
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm" id="reset-colours">Reset colours to default</button>
+    {% endif %}
+  </section>
+  {% endfor %}
+  <div class="form-actions sticky"><button class="btn btn-primary" type="submit">Save settings</button></div>
+</form>
+<section class="panel stack">
+  <h2>Test email delivery</h2>
+  <form method="post" action="/admin/settings/test-email" class="stack">
+    {{ f.csrf() }}
+    <label class="field"><span class="label">Recipient</span>
+      <input type="email" name="test_recipient" value="{{ values.email_notify_to or '' }}" placeholder="recipient@example.com" maxlength="200">
+      <small>Sends a short test using the SMTP settings from the environment. The password is never shown or stored.</small>
+    </label>
+    <button class="btn btn-sm" type="submit">Send test email</button>
+  </form>
+</section>
+{% endblock %}

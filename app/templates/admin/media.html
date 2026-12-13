@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Media library{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Media library</h1><span class="muted">{{ total }} file{{ '' if total == 1 else 's' }}</span></div>
+
+<section class="panel">
+  <form method="post" action="/admin/media/upload" enctype="multipart/form-data" class="inline-form">
+    {{ f.csrf() }}
+    <label class="field grow"><span class="label">Upload images</span>
+      <input type="file" name="files" multiple required accept="image/jpeg,image/png,image/webp">
+      <small>JPG, PNG or WebP, up to {{ max_mb }} MB each. Metadata is removed and large images are resized.</small></label>
+    <button class="btn btn-primary" type="submit">Upload</button>
+  </form>
+</section>
+
+<form class="filter-bar" method="get" action="/admin/media">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by file name or description" aria-label="Search media">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if items %}
+<div class="media-grid">
+  {% for m in items %}
+  <article class="media-card">
+    <a href="{{ m.url }}" target="_blank" rel="noopener"><img src="{{ m.thumb_url }}" alt="{{ m.alt_text or m.original_name }}" loading="lazy"></a>
+    <div class="media-meta">
+      <strong class="clip" title="{{ m.original_name }}">{{ m.original_name }}</strong>
+      <span class="muted small">{{ m.width }}&times;{{ m.height }} &middot; {{ (m.size_bytes / 1024) | round | int }} KB</span>
+      <span class="muted small">{% if usage.get(m.id) %}Used in {{ usage.get(m.id) }} place{{ '' if usage.get(m.id) == 1 else 's' }}{% else %}Not used{% endif %}</span>
+    </div>
+    <details>
+      <summary class="btn btn-sm">Details</summary>
+      <form method="post" action="/admin/media/{{ m.id }}/update" class="stack popover">
+        {{ f.csrf() }}
+        {{ f.text('Description (alt text)', 'alt_text', m.alt_text, maxlength=200, help='Helps accessibility and search engines.') }}
+        <button class="btn btn-sm btn-primary" type="submit">Save</button>
+      </form>
+      <button type="button" class="btn btn-sm" data-copy="{{ m.url }}">Copy link</button>
+      <form method="post" action="/admin/media/{{ m.id }}/delete" class="inline" data-confirm="Permanently delete this image file?">{{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+    </details>
+  </article>
+  {% endfor %}
+</div>
+{{ f.pager(page, pages, '/admin/media' ~ ('?q=' ~ (q | urlencode) if q else '')) }}
+{% else %}
+<p class="empty">No images yet. Upload your first image above.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="crumbs"><a href="/services">Services</a> / {{ service.title }}</p>
+    <h1>{{ service.title }}</h1>
+    <p class="lead">{{ service.short_description }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container two-col">
+    <div class="prose">
+      {{ service.description | paragraphs }}
+      <p><a class="btn btn-primary" href="/contact?service={{ service.slug }}">Ask about {{ service.title }}</a></p>
+    </div>
+    <aside class="card aside-card">
+      <h3>What is included</h3>
+      <ul class="checklist">
+        {% for f in service.feature_list %}<li>{{ f }}</li>{% endfor %}
+      </ul>
+    </aside>
+  </div>
+</section>
+
+{% if packages %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>Packages</h2></div>
+    <div class="grid grid-3">{% for p in packages %}{{ m.package_card(p) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if others %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Other services</h2></div>
+    <div class="grid grid-3">{% for s in others %}{{ m.service_card(s) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{{ m.cta_band(site) }}
+{% endblock %}

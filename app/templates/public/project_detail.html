@@ -1,0 +1,63 @@
+{% extends "public/base.html" %}
+{% import "public/_macros.html" as m %}
+{% block content %}
+{% if is_preview %}<div class="preview-bar">Draft preview. This project is not visible to the public yet.</div>{% endif %}
+<section class="page-hero">
+  <div class="container">
+    <p class="crumbs"><a href="/portfolio">Portfolio</a>{% if project.category %} / <a href="/portfolio?category={{ project.category.slug }}">{{ project.category.name }}</a>{% endif %}</p>
+    <h1>{{ project.title }}</h1>
+    {% if project.summary %}<p class="lead">{{ project.summary }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container two-col">
+    <div>
+      {% if project.description %}<div class="prose">{{ project.description | paragraphs }}</div>{% endif %}
+    </div>
+    <aside class="card aside-card">
+      <h3>Project details</h3>
+      <dl class="facts">
+        {% if project.client_name %}<dt>Client</dt><dd>{{ project.client_name }}</dd>{% endif %}
+        {% if project.category %}<dt>Category</dt><dd>{{ project.category.name }}</dd>{% endif %}
+        {% if project.completed_on %}<dt>Completed</dt><dd>{{ project.completed_on.strftime('%B %Y') }}</dd>{% endif %}
+        {% if project.tag_list %}<dt>Built with</dt><dd>{% for t in project.tag_list %}<span class="tag">{{ t }}</span> {% endfor %}</dd>{% endif %}
+      </dl>
+      {% if project.project_url %}<a class="btn btn-outline btn-block" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer nofollow">Visit project</a>{% endif %}
+    </aside>
+  </div>
+</section>
+
+{% if sections %}
+<section class="section section-alt">
+  <div class="container">
+    {% for s in sections %}
+    <div class="gallery-group">
+      {% if s.group %}
+      <h2>{{ s.group.name }}</h2>
+      {% if s.group.description %}<p class="muted">{{ s.group.description }}</p>{% endif %}
+      {% endif %}
+      <div class="gallery">
+        {% for img in s.images %}
+        <a class="gallery-item" href="{{ img.media.url }}" data-lightbox="{{ loop.index0 }}" data-caption="{{ img.caption }}">
+          <img src="{{ img.media.thumb_url }}" alt="{{ img.caption or img.media.alt_text or project.title }}" loading="lazy">
+          {% if img.caption %}<span class="gallery-caption">{{ img.caption }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if related %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Related projects</h2></div>
+    <div class="grid grid-3">{% for p in related %}{{ m.project_card(p) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{{ m.cta_band(site, "Want something like this?") }}
+{% endblock %}

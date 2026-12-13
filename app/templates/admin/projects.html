@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% import "admin/_macros.html" as f with context %}
+{% block title %}Portfolio{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Portfolio</h1>
+  <a class="btn btn-primary" href="/admin/portfolio/new">New project</a>
+</div>
+
+<form class="filter-bar" method="get" action="/admin/portfolio">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search projects" aria-label="Search projects">
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for k, label in statuses %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for n in categories %}<option value="{{ n.category.id }}" {{ 'selected' if category == n.category.id }}>{{ '— ' * n.depth }}{{ n.category.name }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<section class="panel flush">
+  {% if projects %}
+  <p class="hint pad">Drag the handle (or use the arrows) to change the order projects appear in on the website.</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th></th><th>Cover</th><th>Project</th><th>Category</th><th>Status</th><th>Images</th><th class="right">Actions</th></tr></thead>
+    <tbody data-sortable data-url="/admin/portfolio/reorder">
+      {% for p in projects %}
+      {% set cover = p.cover_image %}
+      <tr data-id="{{ p.id }}">
+        <td class="handle-cell"><span class="drag-handle" data-handle title="Drag to reorder" aria-hidden="true">&#8942;&#8942;</span>
+          <span class="move-btns"><button type="button" class="icon-btn" data-move="-1" aria-label="Move up">&uarr;</button><button type="button" class="icon-btn" data-move="1" aria-label="Move down">&darr;</button></span></td>
+        <td>{% if cover %}<img class="mini" src="{{ cover.media.thumb_url }}" alt="">{% else %}<span class="mini mini-empty"></span>{% endif %}</td>
+        <td><a href="/admin/portfolio/{{ p.id }}/edit"><strong>{{ p.title }}</strong></a>{% if p.is_featured %} <span class="badge badge-featured">Featured</span>{% endif %}<br><span class="muted small">/portfolio/{{ p.slug }}</span></td>
+        <td>{{ p.category.name if p.category else '—' }}</td>
+        <td>{{ f.status_badge(p.status) }}</td>
+        <td>{{ p.images | length }}</td>
+        <td class="right actions">
+          <a class="btn btn-sm" href="/admin/portfolio/{{ p.id }}/edit">Edit</a>
+          <a class="btn btn-sm" href="/admin/portfolio/{{ p.id }}/images">Images</a>
+          <a class="btn btn-sm" href="/portfolio/{{ p.slug }}" target="_blank" rel="noopener">{{ 'View' if p.is_published else 'Preview' }}</a>
+          <form method="post" action="/admin/portfolio/{{ p.id }}/status" class="inline">
+            {{ f.csrf() }}<input type="hidden" name="next" value="/admin/portfolio">
+            <input type="hidden" name="status" value="{{ 'draft' if p.is_published else 'published' }}">
+            <button class="btn btn-sm" type="submit">{{ 'Unpublish' if p.is_published else 'Publish' }}</button>
+          </form>
+          <form method="post" action="/admin/portfolio/{{ p.id }}/delete" class="inline" data-confirm="Delete '{{ p.title }}'? Its images stay in the media library.">
+            {{ f.csrf() }}<button class="btn btn-sm btn-danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No projects found. <a href="/admin/portfolio/new">Create your first project</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}
